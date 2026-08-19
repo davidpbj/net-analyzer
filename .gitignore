@@ -18,3 +18,6 @@ Thumbs.db
 
 ## wwwroot is populated by vite build (don't track build output)
 src/NetAnalyzer.Agent/wwwroot/assets/
+
+# Secrets
+Github Personal Access Token.txt
