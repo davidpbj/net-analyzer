@@ -1,0 +1,65 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/web-ui/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: src/web-ui
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: src/web-ui
+        run: npm run build
+
+      - name: Restore .NET dependencies
+        run: dotnet restore src/NetAnalyzer.Agent
+
+      - name: Build .NET agent
+        run: dotnet build src/NetAnalyzer.Agent --no-restore --configuration Release
+
+      - name: Publish self-contained
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          dotnet publish src/NetAnalyzer.Agent `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            --output ./publish
+
+      - name: Upload build artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetAnalyzer-win-x64
+          path: ./publish/
+
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./publish/*
+          generate_release_notes: true

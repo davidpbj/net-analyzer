@@ -1,0 +1,20 @@
+## Build output
+**/bin/
+**/obj/
+publish/
+
+## Node
+node_modules/
+src/web-ui/dist/
+
+## IDE
+.vs/
+.vscode/
+*.user
+
+## OS
+Thumbs.db
+.DS_Store
+
+## wwwroot is populated by vite build (don't track build output)
+src/NetAnalyzer.Agent/wwwroot/assets/
